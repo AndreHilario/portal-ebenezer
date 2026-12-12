@@ -20,7 +20,7 @@ export default async function ContactPage() {
   let step = 0
 
   return (
-    <Page title="Como chegar" header="compact">
+    <Page title="Como chegar">
       <p className="lede text-fg-2">Em poucos passos você chega até nós. Se precisar, é só chamar: vamos ajudar com prazer.</p>
 
       <StepTitle n={++step} id="endereco">

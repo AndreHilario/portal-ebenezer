@@ -72,8 +72,9 @@
   --text-title3--line-height: 1.75rem;
   --text-motto: 1.1875rem;
   --text-motto--line-height: 1.75rem;
-  --text-motto-compact: 1.0625rem;
-  --text-motto-compact--line-height: 1.5rem;
+  /* ⚖️ na barra compacta o versículo encolhe com a largura (nunca abaixo de 15 px), para caber em 2 linhas em 320 px × A++ */
+  --text-motto-compact: max(15px, min(1.0625rem, 5vw));
+  --text-motto-compact--line-height: 1.3;
   --text-headline: 1.1875rem;
   --text-headline--line-height: 1.75rem;
   --text-body: 1.125rem;

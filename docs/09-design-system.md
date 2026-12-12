@@ -271,8 +271,9 @@ Se `motto_enabled = false`, o header mostra só logo e nome. O layout não quebr
 ┌──────────────────────────────────────┐
 │ ← Voltar                 [(M) Miguel ˅] │  barra de ações (só se houver)
 │                                      │
-│ ⬭⬭  Igreja Presbiteriana             │  logo 56 px em máscara de seixo
-│ ⬭⬭  Ebenézer Taubaté                 │  nome: Literata 600, 22 px
+│ ⬭⬭  Igreja Presbiteriana Ebenézer    │  logo 52 px em máscara de seixo
+│ ⬭⬭  Taubaté                          │  nome: Literata 600, title3 (curto < 380 px)
+│     ( Minhas escalas )               │  pílula "você está aqui" (nome da tela)
 │                                      │
 │ “Até aqui o Senhor nos ajudou.”      │  verse: Literata itálico 19 px
 │  1 SAMUEL 7.12 · NAA                 │  ref: versalete 15 px, ocre-200
@@ -280,6 +281,8 @@ Se `motto_enabled = false`, o header mostra só logo e nome. O layout não quebr
 │ Minhas escalas                       │  display 32 px (título da tela,
 │                                      │  sobre o fundo creme, fora do header)
 ```
+
+- **Um header só para todas as telas** (público, membro e admin): mesmo logo, mesmo nome e mesmo versículo. Só muda a pílula com o nome da tela (`compactTitle` quando o título é longo, como "Início" na home; senão o `title`). A pílula é `aria-hidden`, porque o `h1` da página já diz onde a pessoa está. O login (`AuthShell`) continua com o seu header centralizado.
 
 **Compacto** (depois de rolar o título da tela para fora):
 ```
@@ -290,6 +293,7 @@ Se `motto_enabled = false`, o header mostra só logo e nome. O layout não quebr
 ```
 - Logo de 32 px + versículo em `verse-compact` na **linha 1**.
 - Linha 2 (label 16 px): referência curta e **nome da tela atual**. ⚖️ O pedido era "versículo numa linha só", mas sem o nome da tela as pessoas mais velhas perdem a noção de onde estão. Ele entra pequeno, na segunda linha.
+- Telas com título longo passam um **título curto** para a barra (`compactTitle`, ex.: "Início" na home pública) e podem tirar ações repetidas (`compactActions={null}`: o claro/escuro já está no menu da conta). ⚖️ Na barra compacta o versículo encolhe com a largura da tela (mínimo 15 px), para caber em até 2 linhas em 320 px × A++; nunca é cortado.
 - O versículo **nunca some** e **nunca leva reticências**.
 
 **Telas estreitas e fonte grande:**

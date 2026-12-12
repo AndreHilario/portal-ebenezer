@@ -44,7 +44,14 @@ export default async function HomePage() {
   const arrival = s.arrival
 
   return (
-    <Page title="Que bom ter você aqui!" header="full" hideTitle actions={<ThemeToggle />}>
+    <Page
+      title="Que bom ter você aqui!"
+      hideTitle
+      actions={<ThemeToggle />}
+      // ao rolar, a barra fica enxuta: claro/escuro continua no menu da conta
+      compactTitle="Início"
+      compactActions={null}
+    >
       {/* ---------- vitrine: a fachada e o convite ---------- */}
       {arrival && <FacadePhoto arrival={arrival} priority />}
 

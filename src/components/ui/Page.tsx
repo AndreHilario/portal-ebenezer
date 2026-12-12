@@ -25,8 +25,8 @@ function BackLink({ back }: { back: Back }) {
  * título da tela e conteúdo. Ao rolar, aparece uma barra compacta com logo + versículo +
  * nome da tela (o versículo quebra linha, nunca é cortado).
  *
- * - `header="full"`: abas principais (nome completo da igreja, logo grande).
- * - `header="compact"`: telas internas (nome curto, logo menor).
+ * O header é igual em todas as telas; só muda a pílula com o nome da tela
+ * (`compactTitle` quando o título for longo, senão `title`).
  */
 export function Page({
   title,
@@ -35,8 +35,9 @@ export function Page({
   actions,
   children,
   wide = false,
-  header,
   hideTitle = false,
+  compactTitle,
+  compactActions,
 }: {
   title: string
   subtitle?: React.ReactNode
@@ -44,12 +45,14 @@ export function Page({
   actions?: React.ReactNode
   children: React.ReactNode
   wide?: boolean
-  header?: 'full' | 'compact'
   /** Quando a tela já tem um título próprio no conteúdo (ex.: saudação). */
   hideTitle?: boolean
+  /** Título curto para a barra compacta (ao rolar), quando o título da tela é longo. */
+  compactTitle?: string
+  /** Ações da barra compacta; padrão: as mesmas do header. Use null para mostrar só o avatar. */
+  compactActions?: React.ReactNode
 }) {
   const brand = useBrand()
-  const variant = header ?? (back ? 'compact' : 'full')
   const sentinel = useRef<HTMLDivElement>(null)
   const [compact, setCompact] = useState(false)
   const max = wide ? 'max-w-6xl' : 'max-w-2xl'
@@ -92,11 +95,11 @@ export function Page({
             {motto.enabled && <p className="font-display text-motto-compact italic text-verse [text-wrap:balance]">“{motto.text}”</p>}
             <p className="text-footnote font-bold text-verse-ref">
               {motto.enabled && <span>{motto.referenceShort} · </span>}
-              <span className="text-on-brand">{title}</span>
+              <span className="text-on-brand">{compactTitle ?? title}</span>
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            {actions}
+            {compactActions === undefined ? actions : compactActions}
             <AccountMenu showName={false} />
           </div>
         </div>
@@ -109,8 +112,9 @@ export function Page({
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         {brand.watermark === 'stones' && (
-          <StonesMark size={variant === 'full' ? 150 : 110} className="pointer-events-none absolute -right-4 bottom-[-18px] text-white opacity-[0.07]" />
+          <StonesMark size={140} className="pointer-events-none absolute -right-4 bottom-[-18px] text-white opacity-[0.07]" />
         )}
+        {/* Um header só para todas as telas: muda apenas a pílula com o nome da tela. */}
         <div className={clsx('relative mx-auto px-4 pb-5', max)}>
           <div className="flex min-h-14 items-center gap-2 pt-1">
             {back ? <BackLink back={back} /> : <span className="flex-1" />}
@@ -118,13 +122,21 @@ export function Page({
             {actions}
             <AccountMenu />
           </div>
-          <div className={clsx('flex items-center gap-3', variant === 'full' ? 'mt-1' : 'mt-0')}>
-            <PebbleLogo src={brand.logoUrl} size={variant === 'full' ? 56 : 40} priority />
-            <p className={clsx('font-display font-semibold leading-tight', variant === 'full' ? 'text-title2' : 'text-headline')}>
-              {variant === 'full' ? brand.name : brand.shortName}
-            </p>
+          <div className="mt-1 flex items-center gap-3">
+            <PebbleLogo src={brand.logoUrl} size={52} priority />
+            <div className="min-w-0">
+              <p className="font-display text-title3 font-semibold leading-tight">
+                {/* nome completo quando cabe; abaixo de 380 px, o nome curto */}
+                <span className="min-[380px]:hidden">{brand.shortName}</span>
+                <span className="hidden min-[380px]:inline">{brand.name}</span>
+              </p>
+              {/* "você está aqui": o h1 da página já diz isso ao leitor de tela */}
+              <p className="mt-1.5 inline-flex min-h-8 items-center rounded-2xl bg-white/15 px-3 py-0.5 text-subhead font-bold text-on-brand" aria-hidden>
+                {compactTitle ?? title}
+              </p>
+            </div>
           </div>
-          <MottoVerse motto={motto} className={variant === 'full' ? 'mt-4' : 'mt-3'} />
+          <MottoVerse motto={motto} className="mt-4" />
         </div>
       </header>
 

@@ -64,15 +64,18 @@ const tenant: Tenant = {
   settings: {
     about:
       'Somos uma igreja presbiteriana em Taubaté, comprometida com a exposição fiel das Escrituras, a comunhão e o serviço. Venha nos visitar: será uma alegria receber você!',
-    address: 'Endereço a configurar em Admin › Site',
+    address: 'Avenida Amador Bueno da Veiga, Jardim Jaraguá, 239',
     mapsQuery: 'Igreja Presbiteriana Ebenézer Taubaté',
     phone: '',
     whatsapp: '',
     email: '',
-    socials: { instagram: 'https://www.instagram.com/ip.ebenezertaubate/' },
+    socials: {
+      instagram: 'https://www.instagram.com/ip.ebenezertaubate/',
+      spotify: 'https://open.spotify.com/show/57q9hWpcYGxiu1jboh3p4a',
+    },
     serviceTimes: [
       { label: 'Escola Bíblica Dominical', weekday: 0, time: '09:00' },
-      { label: 'Culto', weekday: 0, time: '18:00' },
+      { label: 'Culto', weekday: 0, time: '18:30' },
     ],
     periodTimes: { morning: '09:00', night: '18:00' },
     arrival: IPE_ARRIVAL,

@@ -47,6 +47,7 @@ export default async function MemberHome() {
     <Page
       title={`${greet}, ${first}!`}
       hideTitle
+      compactTitle="Início"
       actions={
         <Link href="/app/avisos" className="relative grid min-h-12 min-w-12 place-items-center rounded-full bg-accent-soft text-on-accent-soft">
           <Bell size={22} strokeWidth={2.25} aria-hidden />
