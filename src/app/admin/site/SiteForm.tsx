@@ -72,6 +72,20 @@ export function SiteForm({ tenant }: { tenant: { name: string; shortName: string
       </section>
 
       <section className="card space-y-3 p-4">
+        <h2 className="text-headline font-semibold">Fachada (para quem vem pela primeira vez)</h2>
+        <p className="text-subhead text-fg-2">A foto aparece no início do site e em “Como chegar”, e também quando alguém compartilha o link do site no WhatsApp.</p>
+        <F name="facadeUrl" label="Foto da fachada (caminho ou link)" value={s.arrival?.photoUrl} placeholder="/tenants/minha-igreja/fachada.jpg" />
+        <div>
+          <label className="label" htmlFor="facadeAlt">Descrição da foto (para quem usa leitor de tela)</label>
+          <textarea id="facadeAlt" name="facadeAlt" rows={2} maxLength={400} defaultValue={s.arrival?.photoAlt} className="field" />
+        </div>
+        <div>
+          <label className="label" htmlFor="landmarks">Como reconhecer a igreja na rua (um por linha)</label>
+          <textarea id="landmarks" name="landmarks" rows={4} defaultValue={s.arrival?.landmarks.join('\n')} className="field" placeholder={'Prédio verde com o nome na fachada\nPróximo ao supermercado X'} />
+        </div>
+      </section>
+
+      <section className="card space-y-3 p-4">
         <h2 className="text-headline font-semibold">Redes e mídias (links completos)</h2>
         <F name="instagram" label="Instagram" value={s.socials.instagram} placeholder="https://instagram.com/..." />
         <F name="youtube" label="YouTube" value={s.socials.youtube} placeholder="https://youtube.com/@..." />

@@ -2,16 +2,28 @@ import 'server-only'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Tables, TableName, Tenant } from '@/server/domain/types'
-import { IPE_MOTTO, LOUVOR_SPACE, buildSeed, seedSongs } from '@/mocks/seed'
+import { IPE_ARRIVAL, IPE_MOTTO, LOUVOR_SPACE, buildSeed, seedSongs } from '@/mocks/seed'
 import { applyPersonas } from '@/mocks/personas'
 
-export type StoreData = { version: number; tenants: Tenant[] } & { [K in TableName]: Tables[K][] }
+export type StoreData = {
+  version: number
+  tenants: Tenant[]
+  /** Último valor do seed aplicado em cada campo que segue o código (ver followSeed). */
+  seedApplied?: Record<string, string>
+} & { [K in TableName]: Tables[K][] }
 
 const STORE_VERSION = 1
 const DIR = path.join(process.cwd(), '.mock-data')
 const FILE = path.join(DIR, 'store.json')
 
-type Holder = { data: StoreData | null; persist: 'memory' | 'file' }
+type Holder = { data: StoreData | null; persist: 'memory' | 'file'; codeVersion?: symbol }
+
+/**
+ * Muda toda vez que este módulo é reavaliado. No `npm run dev`, salvar o repertório
+ * (src/mocks/repertorio-ipe.ts) reavalia seed.ts e este arquivo: aí o catálogo é relido
+ * na próxima requisição, sem reiniciar o servidor nem perder o que você mudou no app.
+ */
+const CODE_VERSION = Symbol('code')
 const g = globalThis as unknown as { __portalStore?: Holder }
 
 function readFile(): StoreData | null {
@@ -29,7 +41,12 @@ export function getStore(persist: 'memory' | 'file'): StoreData {
     holder.data = (persist === 'file' && readFile()) || buildSeed()
     migrate(holder.data)
     applyPersonas(holder.data) // contas de demonstração (membro e líder), também em dados já salvos
+    holder.codeVersion = CODE_VERSION
     if (persist === 'file') saveStore()
+  } else if (holder.codeVersion !== CODE_VERSION) {
+    syncFromCode(holder.data)
+    holder.codeVersion = CODE_VERSION
+    if (holder.persist === 'file') saveStore()
   }
   return holder.data
 }
@@ -44,6 +61,8 @@ function migrate(data: StoreData) {
     const fresh = seed.tenants.find((x) => x.id === t.id)
     const theme = t.theme as Partial<Tenant['theme']> & Record<string, unknown>
     if (!t.motto) t.motto = fresh?.motto ?? { ...IPE_MOTTO, enabled: false }
+    // fachada da IPE: entra uma vez; depois segue o seed (followSeed) até alguém editar no admin
+    if (t.id === 'tenant-ipe' && !t.settings.arrival) t.settings.arrival = structuredClone(IPE_ARRIVAL)
     if (!theme.alert) {
       t.theme = {
         ...(fresh?.theme ?? seed.tenants[0].theme),
@@ -60,10 +79,63 @@ function migrate(data: StoreData) {
   // de músicas do código a cada início (src/mocks/repertorio-ipe.ts é a fonte da verdade).
   const louvor = data.ministries.find((m) => m.id === 'm-louvor')
   if (louvor && !louvor.space) louvor.space = structuredClone(LOUVOR_SPACE)
+  data.songSuggestions ??= []
+  syncFromCode(data)
+}
+
+/** O que vem do código: o catálogo de músicas (sempre) e os campos do seed ainda não editados. */
+function syncFromCode(data: StoreData) {
   const catalog = seedSongs()
   const tenants = new Set(catalog.map((s) => s.tenantId))
   data.songs = [...(data.songs ?? []).filter((s) => !tenants.has(s.tenantId)), ...catalog]
-  data.songSuggestions ??= []
+  followSeed(data)
+}
+
+/* ---------------------------------------------------------------- campos que seguem o seed */
+
+type Fields = Record<string, unknown>
+const SEED_FIELDS = ['motto', 'settings.about', 'settings.arrival', 'settings.address', 'settings.mapsQuery', 'settings.serviceTimes', 'settings.socials'] as const
+
+const getAt = (obj: unknown, path: string) => path.split('.').reduce<unknown>((o, k) => (o as Fields | undefined)?.[k], obj)
+function setAt(obj: unknown, path: string, value: unknown) {
+  const keys = path.split('.')
+  const parent = keys.slice(0, -1).reduce<unknown>((o, k) => (o as Fields)[k], obj) as Fields
+  parent[keys.at(-1)!] = structuredClone(value)
+}
+
+/**
+ * Valores que versões anteriores do seed gravaram no store. Servem só para a primeira vez
+ * (quando ainda não havia `seedApplied`): se o dado salvo é um desses, ninguém o editou.
+ */
+const LEGACY: Partial<Record<(typeof SEED_FIELDS)[number], (v: unknown) => boolean>> = {
+  motto: (v) => (v as Tenant['motto'] | undefined)?.bibleVersion === 'ARA' && (v as Tenant['motto']).text === 'Até aqui nos ajudou o Senhor.',
+  'settings.about': (v) => typeof v === 'string' && v.includes('comprometida com a Palavra, a comunhão e o serviço'),
+  'settings.arrival': (v) => {
+    const l = (v as { landmarks?: string[] } | undefined)?.landmarks ?? []
+    return !!l[0]?.startsWith('Prédio claro de três andares') || !!l[1]?.includes('McDonald')
+  },
+}
+
+/**
+ * Mudou o seed (src/mocks/seed.ts)? O campo acompanha, desde que ninguém o tenha editado
+ * no admin desde a última vez que o seed foi aplicado. Edição feita no app sempre vence.
+ */
+export function followSeed(data: StoreData, seed: StoreData = buildSeed()) {
+  const applied = (data.seedApplied ??= {})
+  for (const t of data.tenants) {
+    const fresh = seed.tenants.find((x) => x.id === t.id)
+    if (!fresh) continue
+    for (const path of SEED_FIELDS) {
+      const want = getAt(fresh, path)
+      if (want === undefined) continue
+      const key = `${t.id}:${path}`
+      const now = JSON.stringify(getAt(t, path))
+      const next = JSON.stringify(want)
+      if (applied[key] === undefined) applied[key] = LEGACY[path]?.(getAt(t, path)) ? now : next
+      if (now === applied[key] && now !== next) setAt(t, path, want)
+      applied[key] = next
+    }
+  }
 }
 
 export function saveStore() {

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
 import { Atkinson_Hyperlegible_Next, Literata } from 'next/font/google'
 import { product } from '@config/product'
 import { getActor, getTenant, getThemeMode, getUiPrefs } from '@/server/context'
@@ -27,9 +28,21 @@ const literata = Literata({
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenant = await getTenant()
+  const h = await headers()
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000'
+  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
+  const arrival = tenant.settings.arrival
   return {
+    metadataBase: new URL(`${proto}://${host}`),
     title: { default: tenant.shortName, template: `%s · ${tenant.shortName}` },
     description: product.description,
+    // a foto da fachada aparece quando o link é compartilhado (WhatsApp, redes)
+    openGraph: {
+      siteName: tenant.name,
+      locale: 'pt_BR',
+      type: 'website',
+      ...(arrival ? { images: [{ url: arrival.photoUrl, alt: arrival.photoAlt }] } : {}),
+    },
     applicationName: tenant.shortName,
     appleWebApp: { capable: true, title: tenant.shortName, statusBarStyle: 'black-translucent' },
     icons: { icon: tenant.theme.logoUrl, apple: tenant.theme.logoUrl },

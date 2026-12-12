@@ -33,82 +33,62 @@ Regra: **o que importa está a no máximo 2 toques do Início.** Próxima escala
 
 ---
 
-## 2. Home pública (`/`)
+## 2. Home pública (`/`): a vitrine para quem vai visitar
+Foco: quem nunca veio. A pessoa precisa **reconhecer a igreja na rua** e saber **quando** vir. Conceito: as "pedras de ajuda" (Ebenézer) marcam o caminho; os passos são pedras numeradas.
 ```
 ┌────────────────────────────────────┐
-│▓ ⬭⬭ Igreja Presbiteriana       ◦◦◦▓│  header expandido (verde,
-│▓ ⬭⬭ Ebenézer Taubaté          ◦◦◦◦▓│  pedras em marca d'água)
-│▓ “Até aqui nos ajudou o Senhor.”  ▓│
-│▓  1 SAMUEL 7.12 · ARA      [☾ Escuro]│  troca claro/escuro com texto
+│▓ ⬭⬭ Igreja Presbiteriana  [☾][👤]▓│  header expandido + versículo
+│▓ “Até aqui o Senhor nos ajudou.”  ▓│
 ├────────────────────────────────────┤
-│ Seja bem-vindo!                    │  display, sobre o creme
-│ Somos uma igreja presbiteriana em  │
-│ Taubaté. Será uma alegria receber  │
-│ você.                              │
-│ ╭─ PRÓXIMO CULTO ────────────────╮ │  card em seixo, borda ocre
-│ │ Domingo, 14 de dezembro        │ │  title1
-│ │ Culto às 18h                   │ │
-│ │ EBD às 9h para todas as idades │ │
-│ │ [ 📍 Como chegar ]             │ │
-│ ╰────────────────────────────────╯ │
+│ ╭──────────────────────────────╮░  │  foto da fachada em seixo, com
+│ │ (📍 É aqui!)   [fachada]     │░  │  "pedra" ocre deslocada atrás
+│ ╰──╭───────────────────────────╮╯  │
+│    │ VENHA NOS VISITAR         │   │  card sólido sobreposto à foto
+│    │ Que bom ter *você* aqui!  │   │  Literata display, "você" itálico ocre
+│    │ Somos uma igreja…  (lede) │   │  Literata no texto de abertura
+│    │ ┌ Próximo culto · amanhã ┐│   │
+│    │ │ Domingo, 6 de dezembro ││   │
+│    │ │ às 9h · EBD / às 18h   ││   │
+│    │ └────────────────────────┘│   │
+│    │ [ ➤ Como chegar ]         │   │
+│    │ [ 💬 Avisar que vou ]     │   │  só se houver WhatsApp
+│    ╰───────────────────────────╯   │
+│ Chegando, procure por              │
+│ ① Prédio verde com o nome…         │  pedras numeradas (pontos de
+│ ② Próximo ao AME e ao Parque Municipal - SEDES   │  referência, editáveis no admin)
+│ Ver o mapa e o endereço ›          │
 │ Nossos horários                    │
-│ ┌────────────────────────────────┐ │
-│ │ Domingo · 9h  Escola Bíblica   │ │
-│ │ Domingo · 18h Culto            │ │
-│ │ Quarta · 20h  Estudo e oração  │ │
-│ └────────────────────────────────┘ │
-│ Avisos                             │
-│ ┌────────────────────────────────┐ │
-│ │ 🎄 Celebração de Natal       › │ │
-│ └────────────────────────────────┘ │
-│ Assista e ouça                     │
-│ [ ▶ YouTube ] [ ♫ Spotify ]        │
-│ [ ◎ Instagram ]                    │
-├────────────────────────────────────┤
-│ ( ⌂ Início )( 📍 Como chegar )( 👤 Entrar )│  tab bar: ícone + rótulo
+│ ┌ Domingo (próximo)  (9h EBD)(18h)┐│  dia em Literata, horários em pílulas
+│ Avisos · Assista e ouça · Redes    │
+│ ┌ Já faz parte da igreja? ›──────┐ │  convite discreto à área do membro
 └────────────────────────────────────┘
 ```
-- O "Próximo culto" é calculado dos horários e eventos. No dia, vira "Hoje, às 18h".
-- Se houver transmissão ao vivo agendada, um botão "Assistir ao vivo" substitui "Como chegar" no card.
-- O botão de tema mostra o texto do modo para onde vai ("Escuro"/"Claro"), além do ícone.
+- O título visual "Que bom ter você aqui!" é `aria-hidden`; o `h1` (só para leitor de tela) tem o mesmo texto, lido uma vez.
+- Foto, texto alternativo e pontos de referência vêm de `tenant.settings.arrival` (Admin › Site › "Fachada"). Sem foto, o card do convite aparece sozinho.
+- A foto da fachada também é a imagem de compartilhamento (`og:image`): o link no WhatsApp já mostra a frente da igreja.
+- O "Próximo culto" é calculado dos horários no fuso da igreja ("hoje", "amanhã").
 
-## 3. Localização e contato (`/contato`)
+## 3. Como chegar (`/contato`): passo a passo
 ```
-┌────────────────────────────────────┐
-│ ⬭ “Até aqui nos ajudou o Senhor.”  │  header compacto (entra já rolado
-│   1Sm 7.12 · Como chegar           │  nas telas internas curtas)
-├────────────────────────────────────┤
 │ Como chegar                        │
-│ ┌────────────────────────────────┐ │
-│ │        (mapa, toque abre)      │ │  imagem estática leve;
-│ │              📍                │ │  o iframe só carrega ao tocar
-│ └────────────────────────────────┘ │  (economiza internet)
-│ Rua …, 123 · Centro, Taubaté       │
-│ [ 🗺 Abrir no Google Maps ]        │  botões grandes, largura total
-│ [ 🚗 Abrir no Waze ]               │
-│ [ 📋 Copiar endereço ]             │
-│ Fale com a gente                   │
-│ [ 💬 Chamar no WhatsApp ]          │
-│ [ 📞 Ligar ]                       │
-│ ┌ Mande uma mensagem ────────────┐ │
-│ │ ( Contato ) ( Pedido de oração ) │  segmented, 2 opções
-│ │ Seu nome  [________________]   │ │  rótulo sempre visível
-│ │ Mensagem  [________________]   │ │
-│ │ ☐ Pode ser compartilhado com o │ │
-│ │   grupo de oração              │ │
-│ │ [ Enviar mensagem ]            │ │
-│ └────────────────────────────────┘ │
-│ Redes: [◎ Instagram] [▶ YouTube]   │
-└────────────────────────────────────┘
+│ Em poucos passos você chega até nós│  lede
+│ ① O endereço                       │  mapa (carrega ao tocar), endereço,
+│   [Google Maps] [Waze] [Copiar]    │  botões grandes
+│ ② Procure esta fachada             │  foto + "Pontos para reconhecer"
+│ ③ Ficou em dúvida? Fale com a gente│  WhatsApp / telefone / e-mail
+│ Mande uma mensagem (formulário)    │
+│ Redes e mídias                     │
 ```
-Depois de enviar: "Recebemos sua mensagem 🙏 Alguém da igreja vai responder em breve." Um pedido de oração não pede e-mail obrigatório.
+- O mapa já aparece como **prévia** (iframe do Google Maps, sem chave), mas "parado" (`pointer-events: none`): não prende o dedo na rolagem da página. Tocar nele abre o **mapa grande** numa sheet, que pode ser arrastado, com "Traçar rota" e "Ir pelo Waze". Com "economia de dados" ligada no aparelho, aparece um cartão leve e o mapa só carrega se a pessoa pedir.
+- Os passos são `h2` com "Passo n:" para o leitor de tela; o número em pedra é decorativo.
+- Depois de enviar a mensagem: "Recebemos sua mensagem 🙏 Alguém da igreja vai responder em breve." Pedido de oração não exige e-mail.
 
 ## 4. Login (`/entrar`)
 ```
 ┌────────────────────────────────────┐
 │▓          ⬭⬭⬭ (logo grande)       ▓│
-│▓ “Até aqui nos ajudou o Senhor.”  ▓│  versão "login", centralizada
-│▓  1 SAMUEL 7.12 · ARA             ▓│
+│▓ “Até aqui o Senhor nos ajudou.”  ▓│  versão "login", centralizada
+│▓  1 SAMUEL 7.12 · NAA             ▓│
 ├────────────────────────────────────┤
 │ Entrar na área do membro           │
 │ Seu e-mail                         │
@@ -150,8 +130,8 @@ A sessão dura 60 dias e é renovada ao usar o app: ninguém deve precisar entra
 ┌────────────────────────────────────┐
 │▓ ⬭⬭ Igreja Presbiteriana  [🔔 2]  ▓│  sino com número + texto lido
 │▓ ⬭⬭ Ebenézer Taubaté  [(M) Miguel ˅]▓│
-│▓ “Até aqui nos ajudou o Senhor.”  ▓│
-│▓  1 SAMUEL 7.12 · ARA             ▓│
+│▓ “Até aqui o Senhor nos ajudou.”  ▓│
+│▓  1 SAMUEL 7.12 · NAA             ▓│
 ├────────────────────────────────────┤
 │ Bom dia, Maria!                    │  display; saudação por horário
 │ Domingo você está na Sala 3 da     │  frase pastoral gerada da
@@ -190,7 +170,7 @@ A sessão dura 60 dias e é renovada ao usar o app: ninguém deve precisar entra
 ## 6. Minhas escalas (`/app/agenda`)
 ```
 ┌────────────────────────────────────┐
-│ ⬭ “Até aqui nos ajudou o Senhor.”  │  header compacto
+│ ⬭ “Até aqui o Senhor nos ajudou.”  │  header compacto
 │   1Sm 7.12 · Minhas escalas   [(M)] │
 ├────────────────────────────────────┤
 │ Minhas escalas                     │

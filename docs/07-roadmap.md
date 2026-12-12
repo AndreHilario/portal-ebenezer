@@ -3,7 +3,7 @@
 Esforço relativo: **P** (dias) · **M** (1–2 semanas) · **G** (3+ semanas), para 1 dev part-time com o Claude Code.
 
 ## Estado atual (dez/2026)
-Já existe um protótipo navegável em **modo mock**: área pública, login (SuperAdmin pelo `.env`, personas de demonstração, convites), área do membro, admin completo de escalas manuais (Louvor, EBD, Diáconos de dez/2026), claro/escuro por usuário, testes unitários e E2E. Ainda **não** existe: adaptador Supabase, push, upload de imagens, algoritmo de escala (adiado de propósito). O redesign "Pedra de Ajuda" (direção Memorial, Literata + Atkinson, versículo ARA) **está implementado** (passos 1 a 8 abaixo); falta o passo 9, o teste com pessoas reais.
+Já existe um protótipo navegável em **modo mock**: área pública, login (SuperAdmin pelo `.env`, personas de demonstração, convites), área do membro, admin completo de escalas manuais (Louvor, EBD, Diáconos de dez/2026), claro/escuro por usuário, testes unitários e E2E. Ainda **não** existe: adaptador Supabase, push, upload de imagens, algoritmo de escala (adiado de propósito). O redesign "Pedra de Ajuda" (direção Memorial, Literata + Atkinson, versículo na NAA) **está implementado** (passos 1 a 8 abaixo); falta o passo 9, o teste com pessoas reais.
 
 ## Redesign "Pedra de Ajuda" (M) — ✅ passos 1–8 feitos (dez/2026)
 Feito em cima do protótipo existente, na ordem abaixo. Cada passo termina com testes passando e screenshots em claro/escuro/alto contraste × A/A++ × 320/390 px.

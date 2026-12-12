@@ -75,6 +75,22 @@ export const siteInput = z.object({
   serviceTimes: z.array(z.object({ label: z.string().trim().min(1), weekday: z.coerce.number().int().min(0).max(6), time: z.string().regex(/^\d{2}:\d{2}$/) })),
   morning: z.string().regex(/^\d{2}:\d{2}$/),
   night: z.string().regex(/^\d{2}:\d{2}$/),
+  facadeUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((v) => !v || v.startsWith('/') || v.startsWith('https://'), 'Use um caminho (/tenants/...) ou link https://'),
+  facadeAlt: z.string().trim().max(400),
+  landmarks: z
+    .string()
+    .max(1200)
+    .transform((v) =>
+      v
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .slice(0, 6),
+    ),
 })
 
 export async function saveSite(input: z.infer<typeof siteInput>) {
@@ -95,6 +111,9 @@ export async function saveSite(input: z.infer<typeof siteInput>) {
     },
     serviceTimes: input.serviceTimes,
     periodTimes: { morning: input.morning, night: input.night },
+    arrival: input.facadeUrl
+      ? { photoUrl: input.facadeUrl, photoAlt: input.facadeAlt || `Fachada da ${input.name}`, landmarks: input.landmarks }
+      : undefined,
   }
   await db().tenants.update(c.tenant.id, { name: input.name, shortName: input.shortName, settings })
   await audit(c, 'update', 'site', c.tenant.id)

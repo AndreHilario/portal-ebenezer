@@ -13,6 +13,17 @@ import type { StoreData } from '@/server/adapters/mock/store'
 import { IPE_CIFRAS_DRIVE, IPE_LOUVOR_SONGS } from './repertorio-ipe'
 
 const T = 'tenant-ipe'
+
+/** Fachada da IPE (foto enviada pela igreja) e o que dá para reconhecer nela. */
+export const IPE_ARRIVAL = {
+  photoUrl: '/tenants/ipe/fachada.jpg',
+  photoAlt:
+    'Fachada da igreja ao entardecer: prédio verde de três andares com o nome Igreja Presbiteriana do Brasil e o símbolo da árvore verde, a palavra Ebenézer escrita na vertical, entrada sob um toldo preto e portão de grade.',
+  landmarks: [
+    'Prédio verde com o nome “Igreja Presbiteriana do Brasil”',
+    'Em frente ao Ambulatório Médico de Especialidades (AME) Taubaté e próximo ao Parque Municipal - SEDES',
+  ],
+}
 const NOW = '2026-12-01T12:00:00.000Z'
 
 const slug = (s: string) =>
@@ -21,11 +32,11 @@ const slug = (s: string) =>
 /* ------------------------------------------------------------------ tenant */
 export const IPE_MOTTO: Tenant['motto'] = {
   enabled: true,
-  text: 'Até aqui nos ajudou o Senhor.',
+  text: 'Até aqui o Senhor nos ajudou.',
   reference: '1 Samuel 7.12',
   referenceShort: '1Sm 7.12',
-  referenceSpoken: 'Primeiro Samuel, capítulo 7, versículo 12, Almeida Revista e Atualizada',
-  bibleVersion: 'ARA',
+  referenceSpoken: 'Primeiro Samuel, capítulo 7, versículo 12, Nova Almeida Atualizada',
+  bibleVersion: 'NAA',
   showInExports: true,
   showOnLogin: true,
 }
@@ -52,7 +63,7 @@ const tenant: Tenant = {
   motto: IPE_MOTTO,
   settings: {
     about:
-      'Somos uma igreja presbiteriana em Taubaté, comprometida com a Palavra, a comunhão e o serviço. Venha nos visitar: será uma alegria receber você!',
+      'Somos uma igreja presbiteriana em Taubaté, comprometida com a exposição fiel das Escrituras, a comunhão e o serviço. Venha nos visitar: será uma alegria receber você!',
     address: 'Endereço a configurar em Admin › Site',
     mapsQuery: 'Igreja Presbiteriana Ebenézer Taubaté',
     phone: '',
@@ -64,6 +75,7 @@ const tenant: Tenant = {
       { label: 'Culto', weekday: 0, time: '18:00' },
     ],
     periodTimes: { morning: '09:00', night: '18:00' },
+    arrival: IPE_ARRIVAL,
   },
 }
 

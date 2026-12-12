@@ -233,7 +233,7 @@ export async function saveSiteAction(_p: ActionResult | null, form: FormData): P
     .filter((s) => s.label)
   const parsed = content.siteInput.safeParse({
     ...Object.fromEntries(
-      ['name', 'shortName', 'about', 'address', 'mapsQuery', 'phone', 'whatsapp', 'email', 'instagram', 'facebook', 'youtube', 'spotify', 'morning', 'night'].map(
+      ['name', 'shortName', 'about', 'address', 'mapsQuery', 'phone', 'whatsapp', 'email', 'instagram', 'facebook', 'youtube', 'spotify', 'morning', 'night', 'facadeUrl', 'facadeAlt', 'landmarks'].map(
         (k) => [k, String(form.get(k) ?? '')],
       ),
     ),

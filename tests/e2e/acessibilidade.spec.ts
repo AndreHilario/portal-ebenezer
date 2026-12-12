@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const VERSE = 'Até aqui nos ajudou o Senhor.'
+const VERSE = 'Até aqui o Senhor nos ajudou.'
 
 test('o versículo-lema aparece, inteiro e uma vez para o leitor de tela, em público, login e área do membro', async ({ page }) => {
   for (const path of ['/', '/contato', '/entrar']) {

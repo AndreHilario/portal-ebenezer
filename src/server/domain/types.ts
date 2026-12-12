@@ -61,6 +61,16 @@ export type TenantSettings = {
   serviceTimes: ServiceTime[]
   /** Horários usados para lembretes e .ics, por período da escala. */
   periodTimes: { morning: string; night: string }
+  /** Para quem vem pela primeira vez: foto da fachada e como reconhecer a igreja na rua. */
+  arrival?: TenantArrival
+}
+
+export type TenantArrival = {
+  photoUrl: string
+  /** Descrição da foto para leitor de tela (o que se vê na fachada). */
+  photoAlt: string
+  /** Pontos de referência, na ordem em que a pessoa vai notar chegando. */
+  landmarks: string[]
 }
 
 export type Tenant = {

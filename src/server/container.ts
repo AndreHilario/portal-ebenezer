@@ -9,8 +9,6 @@ import { createMockDb } from './adapters/mock/db'
  */
 type Container = { db: Db; clock: Clock; dataSource: 'mock' | 'supabase' }
 
-const g = globalThis as unknown as { __portalContainer?: Container }
-
 function build(): Container {
   const fixedNow = env.MOCK_NOW ? new Date(env.MOCK_NOW) : null
   const clock: Clock = { now: () => (fixedNow ? new Date(fixedNow) : new Date()) }
@@ -18,6 +16,13 @@ function build(): Container {
   return { db: createMockDb(env.MOCK_PERSIST), clock, dataSource: 'mock' }
 }
 
+/**
+ * Cache por módulo (não em globalThis): quando você salva um adaptador ou o repertório no
+ * `npm run dev`, este módulo é reavaliado e passa a usar o código novo. Os dados em si
+ * continuam vivos no store (adapters/mock/store.ts), então nada do que foi feito no app se perde.
+ */
+let cached: Container | undefined
+
 export function container(): Container {
-  return (g.__portalContainer ??= build())
+  return (cached ??= build())
 }

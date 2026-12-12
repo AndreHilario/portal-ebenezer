@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ChevronRight, Clock, MapPin, Megaphone, UserRound } from 'lucide-react'
+import clsx from 'clsx'
+import { CalendarHeart, ChevronRight, Megaphone, MessageCircle, Navigation, UserRound } from 'lucide-react'
 import { getTenant, today } from '@/server/context'
 import { addDays, capitalize, hourLabel, longDate, parseLocalDate, relativeDay, weekdayName } from '@/server/domain/dates'
 import type { ServiceTime } from '@/server/domain/types'
@@ -10,6 +11,7 @@ import { Section, Row } from '@/components/ui/List'
 import { Page } from '@/components/ui/Page'
 import { SocialLinks } from '@/components/SocialLinks'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { FacadePhoto, Landmarks } from '@/components/public/Visit'
 
 /** Próximo dia com culto (a partir de agora, no fuso da igreja) e os horários desse dia. */
 function nextServiceDay(times: ServiceTime[], todayStr: string, nowHHMM: string) {
@@ -22,6 +24,11 @@ function nextServiceDay(times: ServiceTime[], todayStr: string, nowHHMM: string)
   return null
 }
 
+const whatsappHref = (raw: string) => {
+  const wa = raw.replace(/\D/g, '')
+  return wa ? `https://wa.me/${wa.length <= 11 ? '55' + wa : wa}` : ''
+}
+
 export default async function HomePage() {
   const tenant = await getTenant()
   const s = tenant.settings
@@ -29,47 +36,89 @@ export default async function HomePage() {
   const avisos = await listAnnouncements({ publicOnly: true, today: t })
   const hhmm = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tenant.timezone }).format(now())
   const next = nextServiceDay(s.serviceTimes, t, hhmm)
-  const byDay = [...new Set(s.serviceTimes.map((x) => x.weekday))].sort().map((wd) => ({ wd, list: s.serviceTimes.filter((x) => x.weekday === wd).sort((a, b) => a.time.localeCompare(b.time)) }))
+  const nextWd = next ? parseLocalDate(next.day).getUTCDay() : -1
+  const byDay = [...new Set(s.serviceTimes.map((x) => x.weekday))]
+    .sort()
+    .map((wd) => ({ wd, list: s.serviceTimes.filter((x) => x.weekday === wd).sort((a, b) => a.time.localeCompare(b.time)) }))
+  const wa = whatsappHref(s.whatsapp)
+  const arrival = s.arrival
 
   return (
-    <Page title="Seja bem-vindo!" header="full" actions={<ThemeToggle />}>
-      <p className="text-body">{s.about}</p>
+    <Page title="Que bom ter você aqui!" header="full" hideTitle actions={<ThemeToggle />}>
+      {/* ---------- vitrine: a fachada e o convite ---------- */}
+      {arrival && <FacadePhoto arrival={arrival} priority />}
 
-      {next && (
-        <section className="card pebble-card-1 mt-5 border-2 !border-[var(--a-300)] p-5" aria-labelledby="proximo-culto">
-          <p id="proximo-culto" className="eyebrow text-celebrate">
-            Próximo culto · {relativeDay(next.day, t)}
-          </p>
-          <p className="mt-1 font-display text-title1 font-semibold">{longDate(next.day)}</p>
-          <ul className="mt-2 space-y-1">
-            {next.list.map((x) => (
-              <li key={x.label + x.time} className="text-headline">
-                <strong className="tabular">às {hourLabel(x.time)}</strong> · {x.label}
-              </li>
-            ))}
-          </ul>
-          <Link href="/contato" className="btn btn-filled mt-4 w-full">
-            <MapPin size={20} aria-hidden /> Como chegar
+      <section aria-labelledby="convite" className={clsx('relative z-10 card pebble-card-2 p-4 shadow-[var(--shadow-md)] min-[380px]:p-5', arrival ? '-mt-10 min-[380px]:mx-2' : 'mt-2')}>
+        <p className="eyebrow text-celebrate">Venha nos visitar</p>
+        {/* o h1 (leitor de tela) já diz este texto; aqui ele é só a versão visual */}
+        <p id="convite" className="display-hero mt-1" aria-hidden>
+          Que bom ter <em>você</em> aqui!
+        </p>
+        <p className="lede mt-3 text-fg-2">{s.about}</p>
+
+        {next && (
+          <div className="mt-5 flex items-start gap-3 rounded-[var(--radius-md)] bg-celebrate-soft p-3 min-[380px]:p-4">
+            <CalendarHeart size={28} className="mt-1 hidden shrink-0 text-celebrate min-[380px]:block" aria-hidden />
+            <div>
+              <p className="text-subhead font-bold text-celebrate">Próximo culto · {relativeDay(next.day, t).toLowerCase()}</p>
+              <p className="font-display text-title2 font-semibold">{longDate(next.day)}</p>
+              <ul className="mt-1">
+                {next.list.map((x) => (
+                  <li key={x.label + x.time} className="text-body">
+                    <strong className="tabular">às {hourLabel(x.time)}</strong> · {x.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 grid gap-2">
+          <Link href="/contato" className="btn btn-filled">
+            <Navigation size={20} aria-hidden /> Como chegar
           </Link>
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-tinted">
+              <MessageCircle size={20} aria-hidden /> Avisar que vou (WhatsApp)
+            </a>
+          )}
+        </div>
+      </section>
+
+      {/* ---------- como reconhecer a igreja ---------- */}
+      {arrival && arrival.landmarks.length > 0 && (
+        <section aria-labelledby="reconhecer" className="mt-8">
+          <h2 id="reconhecer" className="section-title !mt-0">
+            Chegando, procure por
+          </h2>
+          <div className="card p-4">
+            <Landmarks items={arrival.landmarks} />
+            <Link href="/contato" className="mt-4 flex min-h-12 items-center justify-between gap-2 border-t border-line pt-3 text-callout font-bold text-accent">
+              Ver o mapa e o endereço <ChevronRight size={20} aria-hidden />
+            </Link>
+          </div>
         </section>
       )}
 
+      {/* ---------- horários ---------- */}
       <h2 className="section-title">Nossos horários</h2>
-      <div className="inset-group">
+      <ul className="space-y-2">
         {byDay.map(({ wd, list }) => (
-          <div key={wd} className="flex items-start gap-3 px-4 py-3">
-            <Clock size={22} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-            <div>
-              <p className="text-body font-bold">{capitalize(weekdayName(wd))}</p>
+          <li key={wd} className={clsx('card flex flex-wrap items-center gap-x-4 gap-y-2 p-4', wd === nextWd && 'border-2 !border-[var(--a-300)]')}>
+            <p className="min-w-28 font-display text-title2 font-semibold">
+              {capitalize(weekdayName(wd))}
+              {wd === nextWd && <span className="tag ml-2 align-middle font-sans text-footnote">próximo</span>}
+            </p>
+            <ul className="flex flex-wrap gap-2">
               {list.map((x) => (
-                <p key={x.time} className="text-callout">
-                  <span className="tabular font-semibold">às {hourLabel(x.time)}</span> · {x.label}
-                </p>
+                <li key={x.time} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-surface-2 px-4 text-callout">
+                  <strong className="tabular">{hourLabel(x.time)}</strong> {x.label}
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </li>
         ))}
-      </div>
+      </ul>
 
       {avisos.length > 0 && (
         <Section title="Avisos">
@@ -98,8 +147,15 @@ export default async function HomePage() {
 
       <SocialLinks socials={s.socials} />
 
-      <Link href="/entrar" className="btn btn-tinted mt-6 w-full">
-        <UserRound size={20} aria-hidden /> Área do membro
+      <Link href="/entrar" className="card mt-6 flex min-h-16 items-center gap-3 p-4 active:bg-surface-2">
+        <span className="pebble grid size-11 shrink-0 place-items-center bg-accent-soft text-on-accent-soft" aria-hidden>
+          <UserRound size={22} />
+        </span>
+        <span className="flex-1">
+          <span className="block text-headline font-bold">Já faz parte da igreja?</span>
+          <span className="block text-subhead text-fg-2">Entre na área do membro para ver suas escalas</span>
+        </span>
+        <ChevronRight size={22} className="shrink-0 text-accent" aria-hidden />
       </Link>
     </Page>
   )

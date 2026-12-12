@@ -1,6 +1,6 @@
 # 09 — Design system: "Pedra de Ajuda" (white-label, para todas as idades)
 
-> **Substitui a versão "iOS 26 / Liquid Glass".** O iOS passa a ser só a **base de usabilidade** (padrões que as pessoas já conhecem). A **identidade** nasce da história de Ebenézer: a *pedra de ajuda* que Samuel levantou dizendo "Até aqui nos ajudou o Senhor" (1 Samuel 7.12).
+> **Substitui a versão "iOS 26 / Liquid Glass".** O iOS passa a ser só a **base de usabilidade** (padrões que as pessoas já conhecem). A **identidade** nasce da história de Ebenézer: a *pedra de ajuda* que Samuel levantou dizendo "Até aqui o Senhor nos ajudou" (1 Samuel 7.12).
 >
 > **Regra de ouro:** se a vó da igreja consegue usar sozinha, num Android simples, com letra grande e internet fraca, o design está certo. **Quando beleza e legibilidade brigarem, ganha a legibilidade.** Cada vez que isso aconteceu neste documento está marcado com ⚖️.
 >
@@ -55,8 +55,8 @@ As três usam o mesmo esqueleto, os mesmos componentes e o mesmo verde `#005B40`
 │▓ (◖◗)  Igreja Presbiteriana    ◦◦◦ ▓│  empilhadas em marca
 │▓ logo  Ebenézer Taubaté       ◦◦◦◦ ▓│  d'água (6%)
 │▓                                   ▓│
-│▓ “Até aqui nos ajudou o Senhor.”   ▓│  Literata itálico, creme-dourado
-│▓  1 SAMUEL 7.12 · ARA              ▓│  versalete, ocre
+│▓ “Até aqui o Senhor nos ajudou.”   ▓│  Literata itálico, creme-dourado
+│▓  1 SAMUEL 7.12 · NAA              ▓│  versalete, ocre
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
 └────────────────────────────────────┘
 ```
@@ -79,8 +79,8 @@ As três usam o mesmo esqueleto, os mesmos componentes e o mesmo verde `#005B40`
 │░ (logo) Igreja Presbiteriana       ░│  de papel (3%)
 │░        Ebenézer Taubaté           ░│
 │░ ─────────── ❦ ───────────         ░│  filete ornamental ocre
-│░ “Até aqui nos ajudou o Senhor.”   ░│  Literata itálico, verde
-│░  1 SAMUEL 7.12 · ARA              ░│
+│░ “Até aqui o Senhor nos ajudou.”   ░│  Literata itálico, verde
+│░  1 SAMUEL 7.12 · NAA              ░│
 └────────────────────────────────────┘
 ```
 
@@ -101,8 +101,8 @@ As três usam o mesmo esqueleto, os mesmos componentes e o mesmo verde `#005B40`
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
 │▓ (logo) Igreja Presbiteriana  ~❧~  ▓│  ramos em traço fino
 │▓        Ebenézer Taubaté           ▓│
-│▓ “Até aqui nos ajudou o Senhor.”   ▓│
-│▓  1 SAMUEL 7.12 · ARA        ~❧~   ▓│
+│▓ “Até aqui o Senhor nos ajudou.”   ▓│
+│▓  1 SAMUEL 7.12 · NAA        ~❧~   ▓│
 └────────────────────────────────────┘
 ```
 
@@ -163,6 +163,7 @@ Regras:
 - Implementação: `html { font-size: calc(100% * var(--text-scale)) }`. Todos os tamanhos em `rem`, então **soma-se** à fonte do sistema (Android com fonte grande + A++ continua funcionando).
 - Fica salvo **na conta** (`profile_preferences.text_scale`) e num cookie (para a página já chegar no tamanho certo, sem pular).
 - Fica no Perfil e também no **menu da conta** do header (avatar + primeiro nome, canto direito): painel ancorado com atalhos (Minhas escalas, Meu perfil, Configurações, Administração quando houver), A / A+ / A++, claro/escuro e Sair. Visitante vê "Entrar". Padrão disclosure: Esc e toque fora fecham, o foco volta ao botão; o painel vai para o `<body>` (portal) para o vidro do header não cortar. No header compacto aparece só o avatar (com nome para o leitor de tela). ⚖️ Abaixo de 380 px o primeiro nome some do botão (fica o avatar com as iniciais) para caber com A++.
+- **Vitrine do site público** (`.display-hero`, `.lede`): Literata em corte de display (eixo óptico) no convite da home, com uma palavra em itálico ocre; o texto de abertura também em Literata. ⚖️ O título de display é limitado a 13vw e o lede a 7vw (mínimo 18 px), para que em 320 px × A++ o convite não empurre o "Próximo culto" para fora da primeira tela. O resto do texto continua em Atkinson. A foto da fachada fica em seixo (`.photo-stone`) com uma pedra ocre atrás (some no alto contraste) e o selo "É aqui!" em superfície sólida, nunca texto sobre a foto.
 - **Garantia:** layout testado em 320 px × A++ × fonte do sistema 130% (≈ 200% de zoom) sem rolagem horizontal, sem texto cortado e sem sobreposição (teste automatizado no Playwright, §11).
 
 ---
@@ -254,11 +255,11 @@ Cada ministério tem **cor + ícone + nome**, todos configuráveis. A cor nunca 
 ### 5.1 Conteúdo (tudo vem do tenant)
 | Campo | IPE |
 |---|---|
-| `motto_text` | Até aqui nos ajudou o Senhor. |
+| `motto_text` | Até aqui o Senhor nos ajudou. |
 | `motto_reference` | 1 Samuel 7.12 |
 | `motto_reference_short` | 1Sm 7.12 |
 | `motto_reference_spoken` | Primeiro Samuel, capítulo 7, versículo 12 |
-| `motto_bible_version` | ARA (exibida como "· ARA"; opcional) |
+| `motto_bible_version` | NAA (exibida como "· NAA"; opcional) |
 | `motto_enabled` | sim |
 
 Se `motto_enabled = false`, o header mostra só logo e nome. O layout não quebra e o espaço é recolhido.
@@ -273,8 +274,8 @@ Se `motto_enabled = false`, o header mostra só logo e nome. O layout não quebr
 │ ⬭⬭  Igreja Presbiteriana             │  logo 56 px em máscara de seixo
 │ ⬭⬭  Ebenézer Taubaté                 │  nome: Literata 600, 22 px
 │                                      │
-│ “Até aqui nos ajudou o Senhor.”      │  verse: Literata itálico 19 px
-│  1 SAMUEL 7.12 · ARA                 │  ref: versalete 15 px, ocre-200
+│ “Até aqui o Senhor nos ajudou.”      │  verse: Literata itálico 19 px
+│  1 SAMUEL 7.12 · NAA                 │  ref: versalete 15 px, ocre-200
 ├──────────────────────────────────────┤
 │ Minhas escalas                       │  display 32 px (título da tela,
 │                                      │  sobre o fundo creme, fora do header)
@@ -283,7 +284,7 @@ Se `motto_enabled = false`, o header mostra só logo e nome. O layout não quebr
 **Compacto** (depois de rolar o título da tela para fora):
 ```
 ┌──────────────────────────────────────┐  vidro verde-800 a 90% (sólido em
-│ ‹  ⬭ “Até aqui nos ajudou o Senhor.” │  glass-off); altura mínima 56 px
+│ ‹  ⬭ “Até aqui o Senhor nos ajudou.” │  glass-off); altura mínima 56 px
 │      1Sm 7.12 · Minhas escalas   [(M)] │  2ª linha: ref. curta + nome da tela
 └──────────────────────────────────────┘
 ```
@@ -311,9 +312,9 @@ Se `motto_enabled = false`, o header mostra só logo e nome. O layout não quebr
   <img src="…/logo.png" alt="" />            <!-- decorativo: o nome vem logo depois -->
   <p class="church-name">Igreja Presbiteriana Ebenézer Taubaté</p>
   <figure class="motto" lang="pt-BR">
-    <blockquote><p>Até aqui nos ajudou o Senhor.</p></blockquote>
+    <blockquote><p>Até aqui o Senhor nos ajudou.</p></blockquote>
     <figcaption>
-      <cite aria-label="Primeiro Samuel, capítulo 7, versículo 12, Almeida Revista e Atualizada">1 Samuel 7.12 · ARA</cite>
+      <cite aria-label="Primeiro Samuel, capítulo 7, versículo 12, Nova Almeida Atualizada">1 Samuel 7.12 · NAA</cite>
     </figcaption>
   </figure>
 </header>
@@ -330,7 +331,7 @@ Se `motto_enabled = false`, o header mostra só logo e nome. O layout não quebr
 | **Splash do PWA** | O `manifest` só aceita ícone e cor de fundo. Por isso a primeira tela que o app desenha (`loading` do layout raiz, HTML inline sem esperar JS) é: logo em seixo + versículo sobre fundo verde, com fade de 200 ms. Fundo da splash = `theme.brand` |
 | **PDF da escala** | Rodapé: versículo + referência + nome da igreja, Literata itálico 10 pt |
 | **Imagem da escala** (story/feed) | Faixa inferior verde com o versículo em creme-dourado |
-| **Texto para WhatsApp** | Última linha: `_Até aqui nos ajudou o Senhor. (1Sm 7.12)_` (opcional, `motto_in_exports`) |
+| **Texto para WhatsApp** | Última linha: `_Até aqui o Senhor nos ajudou. (1Sm 7.12)_` (opcional, `motto_in_exports`) |
 | **Telas de gratidão** | Versículo em destaque grande (`display` itálico) |
 
 ---

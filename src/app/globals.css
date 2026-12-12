@@ -571,3 +571,76 @@ body {
 .tab-label {
   font-size: max(15px, min(var(--text-caption2), 5.4vw));
 }
+
+/* ------------------------------------------------------------------ site público
+   Vitrine para quem visita pela primeira vez. Literata no corte de display (eixo óptico),
+   com uma palavra em itálico ocre; Atkinson continua no texto corrido. */
+.display-hero {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  /* em telas estreitas com A++ o título não pode empurrar o resto para baixo */
+  font-size: min(calc(var(--text-large-title) * 1.2), 13vw);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.display-hero em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--celebrate);
+}
+.lede {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: max(18px, min(var(--text-title3), 7vw));
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+/* Foto em forma de seixo, com uma "pedra" de destaque deslocada atrás. */
+.photo-stone {
+  position: relative;
+  isolation: isolate;
+}
+.photo-stone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  translate: 10px 12px;
+  border-radius: 34px 46px 38px 30px / 40px 34px 44px 36px;
+  background: var(--celebrate-soft);
+  border: 2px solid var(--a-300);
+}
+.photo-stone > .photo-frame {
+  overflow: hidden;
+  border-radius: 34px 46px 38px 30px / 40px 34px 44px 36px;
+  border: 2px solid var(--border);
+}
+/* Pedra numerada que marca cada passo do caminho. */
+.step-stone {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-title3);
+}
+[data-contrast='more'] .photo-stone::before {
+  display: none;
+}
+
+/* Fundo do mapa enquanto carrega: ruas sugeridas com linhas, só com tokens do tema. */
+.map-placeholder {
+  background-color: var(--surface-2);
+  background-image:
+    linear-gradient(var(--border) 2px, transparent 2px),
+    linear-gradient(90deg, var(--border) 2px, transparent 2px),
+    linear-gradient(35deg, transparent 47%, var(--surface) 47%, var(--surface) 53%, transparent 53%);
+  background-size: 56px 56px, 56px 56px, 100% 100%;
+}
