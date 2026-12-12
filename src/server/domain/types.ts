@@ -4,7 +4,25 @@ export type ID = string
 /** Data local (sem fuso), formato YYYY-MM-DD. */
 export type LocalDate = string
 
-export type ServiceTime = { label: string; weekday: number; time: string }
+/**
+ * Compromisso fixo da igreja (culto, EBD, estudo…). Sem `repeat`, é toda semana.
+ * - `monthly`: a n-ésima ocorrência do dia no mês (`nth` 1–5; -1 = a última).
+ * - `monthly-five`: a n-ésima ocorrência, mas só nos meses que têm 5 desse dia.
+ * Um compromisso mensal no mesmo dia e horário de um semanal o substitui naquela data
+ * (ex.: culto de ceia às 9h no lugar da EBD das 9h).
+ */
+export type ServiceRepeat = 'weekly' | 'monthly' | 'monthly-five'
+export type ServiceTime = {
+  label: string
+  weekday: number
+  time: string
+  repeat?: ServiceRepeat
+  nth?: number
+  /** Observação curta para o visitante ("Na igreja", "EBD logo após o culto"). */
+  note?: string
+  /** Tema atual (ex.: série do estudo bíblico), editável em Admin › Site. */
+  topic?: string
+}
 
 /** Direção visual (docs/09-design-system.md §2). Só "memorial" está implementada. */
 export type VisualDirection = 'memorial'

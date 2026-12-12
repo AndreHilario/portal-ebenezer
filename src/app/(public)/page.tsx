@@ -3,8 +3,8 @@ import Link from 'next/link'
 import clsx from 'clsx'
 import { CalendarHeart, ChevronRight, Megaphone, MessageCircle, Navigation, UserRound } from 'lucide-react'
 import { getTenant, today } from '@/server/context'
-import { addDays, capitalize, hourLabel, longDate, parseLocalDate, relativeDay, weekdayName } from '@/server/domain/dates'
-import type { ServiceTime } from '@/server/domain/types'
+import { capitalize, hourLabel, longDate, parseLocalDate, relativeDay, weekdayName } from '@/server/domain/dates'
+import { isSpecial, nextOccurrence, nextServiceDay, repeatLabel } from '@/server/domain/worship'
 import { listAnnouncements } from '@/server/services/content'
 import { now } from '@/server/services/base'
 import { Section, Row } from '@/components/ui/List'
@@ -12,17 +12,6 @@ import { Page } from '@/components/ui/Page'
 import { SocialLinks } from '@/components/SocialLinks'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { FacadePhoto, Landmarks } from '@/components/public/Visit'
-
-/** Próximo dia com culto (a partir de agora, no fuso da igreja) e os horários desse dia. */
-function nextServiceDay(times: ServiceTime[], todayStr: string, nowHHMM: string) {
-  for (let i = 0; i < 8; i++) {
-    const day = addDays(todayStr, i)
-    const wd = parseLocalDate(day).getUTCDay()
-    const list = times.filter((t) => t.weekday === wd && (i > 0 || t.time >= nowHHMM)).sort((a, b) => a.time.localeCompare(b.time))
-    if (list.length) return { day, list }
-  }
-  return null
-}
 
 const whatsappHref = (raw: string) => {
   const wa = raw.replace(/\D/g, '')
@@ -39,7 +28,13 @@ export default async function HomePage() {
   const nextWd = next ? parseLocalDate(next.day).getUTCDay() : -1
   const byDay = [...new Set(s.serviceTimes.map((x) => x.weekday))]
     .sort()
-    .map((wd) => ({ wd, list: s.serviceTimes.filter((x) => x.weekday === wd).sort((a, b) => a.time.localeCompare(b.time)) }))
+    .map((wd) => ({
+      wd,
+      // semanais primeiro, depois os especiais (mensais), cada grupo por horário
+      list: s.serviceTimes
+        .filter((x) => x.weekday === wd)
+        .sort((a, b) => Number(isSpecial(a)) - Number(isSpecial(b)) || a.time.localeCompare(b.time)),
+    }))
   const wa = whatsappHref(s.whatsapp)
   const arrival = s.arrival
 
@@ -67,12 +62,14 @@ export default async function HomePage() {
           <div className="mt-5 flex items-start gap-3 rounded-[var(--radius-md)] bg-celebrate-soft p-3 min-[380px]:p-4">
             <CalendarHeart size={28} className="mt-1 hidden shrink-0 text-celebrate min-[380px]:block" aria-hidden />
             <div>
-              <p className="text-subhead font-bold text-celebrate">Próximo culto · {relativeDay(next.day, t).toLowerCase()}</p>
+              <p className="text-subhead font-bold text-celebrate">Próximo encontro · {relativeDay(next.day, t).toLowerCase()}</p>
               <p className="font-display text-title2 font-semibold">{longDate(next.day)}</p>
-              <ul className="mt-1">
+              <ul className="mt-1 space-y-1">
                 {next.list.map((x) => (
                   <li key={x.label + x.time} className="text-body">
                     <strong className="tabular">às {hourLabel(x.time)}</strong> · {x.label}
+                    {x.note && <span className="block text-subhead text-fg-2">{x.note}</span>}
+                    {x.topic && <span className="block text-subhead text-fg-2">Tema: {x.topic}</span>}
                   </li>
                 ))}
               </ul>
@@ -109,19 +106,41 @@ export default async function HomePage() {
 
       {/* ---------- horários ---------- */}
       <h2 className="section-title">Nossos horários</h2>
-      <ul className="space-y-2">
+      <ul className="space-y-3">
         {byDay.map(({ wd, list }) => (
-          <li key={wd} className={clsx('card flex flex-wrap items-center gap-x-4 gap-y-2 p-4', wd === nextWd && 'border-2 !border-[var(--a-300)]')}>
-            <p className="min-w-28 font-display text-title2 font-semibold">
+          <li key={wd} className={clsx('card p-4', wd === nextWd && 'border-2 !border-[var(--a-300)]')}>
+            <h3 className="font-display text-title2 font-semibold">
               {capitalize(weekdayName(wd))}
               {wd === nextWd && <span className="tag ml-2 align-middle font-sans text-footnote">próximo</span>}
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {list.map((x) => (
-                <li key={x.time} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-surface-2 px-4 text-callout">
-                  <strong className="tabular">{hourLabel(x.time)}</strong> {x.label}
-                </li>
-              ))}
+            </h3>
+            <ul className="mt-3 space-y-3">
+              {list.map((x) => {
+                const special = isSpecial(x)
+                const when = special ? nextOccurrence(x, t) : null
+                return (
+                  <li key={x.label + x.time + (x.repeat ?? '')} className="flex flex-col items-start gap-1 min-[380px]:flex-row min-[380px]:gap-3">
+                    {/* em telas estreitas o horário vai para cima do nome, para o texto ter a largura toda */}
+                    <span className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-surface-2 px-3 text-callout font-bold tabular min-[380px]:w-[5.5rem]">
+                      {hourLabel(x.time)}
+                    </span>
+                    <span className="min-w-0 min-[380px]:pt-1.5">
+                      <span className="block text-body font-bold leading-snug">{x.label}</span>
+                      {special && (
+                        <span className="block text-subhead text-celebrate">
+                          {capitalize(repeatLabel(x))}
+                          {when && <> · próximo: {longDate(when).replace(/^[^,]+, /, '')}</>}
+                        </span>
+                      )}
+                      {x.note && <span className="block text-subhead text-fg-2">{x.note}</span>}
+                      {x.topic && (
+                        <span className="mt-1 inline-block rounded-[var(--radius-sm)] bg-accent-soft px-2 py-0.5 text-subhead text-on-accent-soft">
+                          Tema: <strong>{x.topic}</strong>
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           </li>
         ))}

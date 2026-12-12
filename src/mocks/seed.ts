@@ -76,6 +76,9 @@ const tenant: Tenant = {
     serviceTimes: [
       { label: 'Escola Bíblica Dominical', weekday: 0, time: '09:00' },
       { label: 'Culto', weekday: 0, time: '18:30' },
+      { label: 'Culto de Ceia', weekday: 0, time: '09:00', repeat: 'monthly-five', nth: 3, note: 'A EBD acontece logo após o culto' },
+      { label: 'Estudo bíblico com o Pastor', weekday: 4, time: '19:45', note: 'Na igreja', topic: '' },
+      { label: 'Reunião de oração', weekday: 2, time: '20:00', repeat: 'monthly', nth: 1, note: 'Na igreja' },
     ],
     periodTimes: { morning: '09:00', night: '18:00' },
     arrival: IPE_ARRIVAL,

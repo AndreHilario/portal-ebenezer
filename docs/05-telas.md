@@ -46,7 +46,7 @@ Foco: quem nunca veio. A pessoa precisa **reconhecer a igreja na rua** e saber *
 │    │ VENHA NOS VISITAR         │   │  card sólido sobreposto à foto
 │    │ Que bom ter *você* aqui!  │   │  Literata display, "você" itálico ocre
 │    │ Somos uma igreja…  (lede) │   │  Literata no texto de abertura
-│    │ ┌ Próximo culto · amanhã ┐│   │
+│    │ ┌ Próximo encontro·amanhã┐│   │
 │    │ │ Domingo, 6 de dezembro ││   │
 │    │ │ às 9h · EBD / às 18h   ││   │
 │    │ └────────────────────────┘│   │
@@ -66,7 +66,8 @@ Foco: quem nunca veio. A pessoa precisa **reconhecer a igreja na rua** e saber *
 - O título visual "Que bom ter você aqui!" é `aria-hidden`; o `h1` (só para leitor de tela) tem o mesmo texto, lido uma vez.
 - Foto, texto alternativo e pontos de referência vêm de `tenant.settings.arrival` (Admin › Site › "Fachada"). Sem foto, o card do convite aparece sozinho.
 - A foto da fachada também é a imagem de compartilhamento (`og:image`): o link no WhatsApp já mostra a frente da igreja.
-- O "Próximo culto" é calculado dos horários no fuso da igreja ("hoje", "amanhã").
+- O "Próximo encontro" é calculado dos compromissos fixos no fuso da igreja ("hoje", "amanhã"), com as regras de repetição de `src/server/domain/worship.ts`: semanal, n-ésimo dia do mês (ex.: 1ª terça) e n-ésimo só nos meses com 5 daquele dia (ex.: ceia no 3º domingo). Um compromisso mensal no mesmo horário de um semanal o substitui naquele dia (a ceia das 9h no lugar da EBD das 9h).
+- Em "Nossos horários", cada compromisso especial mostra a regra por extenso e a próxima data; observação ("Na igreja") e tema atual ("Tema: …", editável em Admin › Site) aparecem abaixo.
 
 ## 3. Como chegar (`/contato`): passo a passo
 ```

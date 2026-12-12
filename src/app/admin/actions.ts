@@ -228,8 +228,12 @@ export async function saveSiteAction(_p: ActionResult | null, form: FormData): P
   const labels = form.getAll('st_label').map(String)
   const weekdays = form.getAll('st_weekday').map(String)
   const times = form.getAll('st_time').map(String)
+  const repeats = form.getAll('st_repeat').map(String)
+  const nths = form.getAll('st_nth').map(String)
+  const notes = form.getAll('st_note').map(String)
+  const topics = form.getAll('st_topic').map(String)
   const serviceTimes = labels
-    .map((label, i) => ({ label: label.trim(), weekday: weekdays[i], time: times[i] }))
+    .map((label, i) => ({ label: label.trim(), weekday: weekdays[i], time: times[i], repeat: repeats[i], nth: nths[i], note: notes[i], topic: topics[i] }))
     .filter((s) => s.label)
   const parsed = content.siteInput.safeParse({
     ...Object.fromEntries(

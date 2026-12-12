@@ -4,7 +4,7 @@ test('visitante vê a fachada, o próximo culto e chega ao passo a passo', async
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Que bom ter você aqui!' })).toBeAttached()
   await expect(page.getByRole('img', { name: /fachada/i }).first()).toBeVisible()
-  await expect(page.getByText(/Próximo culto/)).toBeVisible()
+  await expect(page.getByText(/Próximo encontro/)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Chegando, procure por' })).toBeVisible()
 
   // a foto aparece quando o link é compartilhado

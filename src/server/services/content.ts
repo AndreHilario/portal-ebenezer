@@ -72,7 +72,25 @@ export const siteInput = z.object({
   facebook: z.string().trim().max(200),
   youtube: z.string().trim().max(200),
   spotify: z.string().trim().max(200),
-  serviceTimes: z.array(z.object({ label: z.string().trim().min(1), weekday: z.coerce.number().int().min(0).max(6), time: z.string().regex(/^\d{2}:\d{2}$/) })),
+  serviceTimes: z.array(
+    z
+      .object({
+        label: z.string().trim().min(1).max(80),
+        weekday: z.coerce.number().int().min(0).max(6),
+        time: z.string().regex(/^\d{2}:\d{2}$/),
+        repeat: z.enum(['weekly', 'monthly', 'monthly-five']).default('weekly'),
+        nth: z.coerce.number().int().min(-1).max(5).refine((n) => n !== 0).default(1),
+        note: z.string().trim().max(120).default(''),
+        topic: z.string().trim().max(120).default(''),
+      })
+      // guarda só o que importa: semanal não leva "nth", campos vazios somem
+      .transform(({ repeat, nth, note, topic, ...rest }) => ({
+        ...rest,
+        ...(repeat === 'weekly' ? {} : { repeat, nth }),
+        ...(note ? { note } : {}),
+        ...(topic ? { topic } : {}),
+      })),
+  ),
   morning: z.string().regex(/^\d{2}:\d{2}$/),
   night: z.string().regex(/^\d{2}:\d{2}$/),
   facadeUrl: z
